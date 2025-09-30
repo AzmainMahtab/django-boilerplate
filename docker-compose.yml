@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:17
+    container_name: db
+    restart: always
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5455:5432"
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - DB_HOST=db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_HOST_USER=defined@gmail.com
+      - EMAIL_HOST_PASSWORD=jquj jhjt gbmo popn
+      - DEFAULT_FROM_EMAIL=defined@gmail.com
+    command: sh -c "python3 manage.py makemigrations && python3 manage.py migrate --noinput && python3 manage.py collectstatic --noinput && python manage.py runserver 0.0.0.0:8000"
+    restart: always
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: celery
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - DB_HOST=db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_HOST_USER=defined@gmail.com
+      - EMAIL_HOST_PASSWORD=jquj jhjt gbmo popn
+      - DEFAULT_FROM_EMAIL=defined@gmail.com
+    command: celery -A pos_backend worker --loglevel=info
+    restart: always
+    volumes:
+      - .:/app
+    depends_on:
+      - backend
+      - redis
+
+volumes:
+  data:
+
