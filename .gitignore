@@ -1,0 +1,22 @@
+# Python
+*.pyc
+__pycache__/
+.Python/
+venv/
+env/
+pip-log.txt
+pip-delete-this-arg.txt
+
+# Django
+*.sqlite3
+media/
+static_collected/
+local_settings.py
+.env
+
+# IDE-specific files (example for VS Code)
+.vscode/
+
+# Operating System files
+.DS_Store
+Thumbs.db
